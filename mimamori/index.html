@@ -196,6 +196,7 @@
     <p class="note">このコードは家の鍵です<br>家族以外には見せないでください</p>
     <button class="link" id="qrClose">とじる</button>
   </div>
+  <p class="note" id="browserNote" style="display:none">つながりやすいのはSafariです。<br>うまくいかない時はSafariで開いてください</p>
   <div class="ver note"></div>
 </div>
 
@@ -203,6 +204,16 @@
 <div id="help" class="screen">
   <div class="wrap">
     <h1>つかい方</h1>
+
+    <section>
+      <h2>おすすめの環境</h2>
+      <dl>
+        <div><dt>ブラウザはSafari</dt><dd>iPadとMacのSafariで動作を確認しています。Chromeは追加の許可が必要で、つながらないことがあります</dd></div>
+        <div><dt>2台とも同じWi-Fi</dt><dd>家の外や、ゲスト用のWi-Fiからはつながりません</dd></div>
+        <div><dt>Safariで直接ひらく</dt><dd>ほかのアプリの中で開いたページでは、カメラや通信が使えません</dd></div>
+        <div><dt>こども部屋の端末は充電したまま</dt><dd>画面の自動ロックを「なし」にしておきます</dd></div>
+      </dl>
+    </section>
 
     <section>
       <h2><span class="ico a"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M27 15c-1-4 1-6 3-7M27 15c1-3 4-4 6-3" fill="none" stroke="#B9814F" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="30" r="14" fill="#FFF4E3"/><circle cx="21.5" cy="29.5" r="1.9" fill="#4B4038"/><circle cx="32.5" cy="29.5" r="1.9" fill="#4B4038"/><circle cx="18" cy="34.5" r="2.6" fill="#FFB9A8"/><circle cx="36" cy="34.5" r="2.6" fill="#FFB9A8"/><path d="M23 35.5q4 3.5 8 0" fill="none" stroke="#4B4038" stroke-width="2" stroke-linecap="round"/></svg></span>こども部屋の端末</h2>
@@ -236,8 +247,12 @@
 
     <section>
       <h2>よくある質問</h2>
-      <details><summary>つながりません</summary><p>2台が同じWi-Fiにつながっているか、こども部屋の端末が「カメラになる」で開始済みか、画面がロックされていないかを確かめてください。ゲスト用Wi-Fiなど、端末同士の通信を止める設定のネットワークでは使えません。</p></details>
-      <details><summary>カメラとマイクを許可できません</summary><p>SafariやChromeで直接開いてください。ほかのアプリの中で開いたページでは使えません。以前「許可しない」を押した場合は、ブラウザのWebサイト設定でカメラとマイクを「許可」に変えます。</p></details>
+      <details><summary>つながりません</summary><p>2台が同じWi-Fiにつながっているか、こども部屋の端末が「カメラになる」で開始済みか、画面がロックされていないかを確かめてください。ゲスト用Wi-Fiなど、端末同士の通信を止める設定のネットワークでは使えません。Chromeを使っている場合は、次の項目も見てください。</p></details>
+      <details><summary>Chromeだとつながりません</summary><p>Chromeは、家の中の端末と直接通信するのに追加の許可が必要です。Macでは「システム設定」→「プライバシーとセキュリティ」→「ローカルネットワーク」でChromeをオンにし、Chromeを終了して開き直します。それでもつながらないことがあるので、Safariで開くのが確実です。</p></details>
+      <details><summary>「版が違います」と出ます</summary><p>2台で開いているページの新しさが違っています。両方の端末でページを再読み込みしてください。こども部屋の端末は「閉じる」を押してから再読み込みします。最初の画面の下に出る「版」が、2台で同じになれば直っています。</p></details>
+      <details><summary>カメラとマイクを許可できません</summary><p>Safariで直接開いてください。ほかのアプリの中で開いたページでは使えません。以前「許可しない」を押した場合は、ブラウザのWebサイト設定でカメラとマイクを「許可」に変えます。</p></details>
+      <details><summary>AirDropで送ったら、使いたいのと別のブラウザで開きました</summary><p>AirDropのリンクは、受け取った端末の「デフォルトのブラウザ」で開きます。開いた画面で「登録する」は押さず、「ほかのブラウザで登録したい（リンクをコピー）」を押して、使いたいブラウザのアドレス欄に貼り付けてください。</p></details>
+      <details><summary>ブラウザを変えたら、登録が消えました</summary><p>鍵はブラウザごとに保存されます。同じ端末でも、SafariとChromeでは別々に登録が必要です。こども部屋の端末の「端末を追加」から、もう一度登録してください。</p></details>
       <details><summary>自分の声が自分の端末から聞こえます</summary><p>2台が同じ部屋にあると、こども部屋の端末のマイクがあなたの声を直接拾い、それが戻ってきます。別の部屋に離すか、「部屋の音を聞く」をオフにしてください。</p></details>
       <details><summary>家の外から見られますか？</summary><p>見られません。映像と音は家のWi-Fiの中でだけ通るようにしてあり、鍵を登録した端末でも、外出先からはつながりません。</p></details>
       <details><summary>映像や音は保存されますか？</summary><p>保存されません。端末同士で直接やりとりし、録画や録音はしていません。</p></details>
@@ -2646,7 +2661,7 @@ var qrcode = function() {
   })();
   window.mimamoriIsLan = isLan;
 
-  const VERSION = '12/23-7';   // 画面に出す版の名前。直すたびに変える
+  const VERSION = '12/23-8';   // 画面に出す版の名前。直すたびに変える
   // 通り道の候補の記録（つながらない時の手がかり）。住所は頭の部分だけ残して伏せる
   const NET = { mine: [], theirs: [], dropped: [], lna: '確認中' };
   // Chromeなどが持つ「このサイトが家の中の端末につないでよいか」の許可。状態だけ調べる
@@ -3148,6 +3163,8 @@ var qrcode = function() {
     $('btnPreview').textContent = hide ? 'プレビューを出す' : 'プレビューを隠す';
   };
 
+  const ua = navigator.userAgent;
+  if (!(/Safari/.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR/.test(ua))) $('browserNote').style.display = 'block';
   document.querySelectorAll('.ver').forEach(e => { e.textContent = '版 ' + VERSION; });
   $('cVer').textContent = '版 ' + VERSION;
   $('goViewer').onclick = startViewer;
