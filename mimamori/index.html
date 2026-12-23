@@ -26,6 +26,8 @@
   #home::before, #home::after { content:""; flex:1; }
   .hero { display:flex; flex-direction:column; align-items:center; gap:12px; }
   .hero svg { width:104px; height:104px; }
+  #home.compact .hero, #home.compact #browserNote, #home.compact .ver { display:none !important; }
+  #home.compact { padding-top:24px; gap:0; }
   #home h1 span { display:inline-block; }
   #home h1 { font-size:clamp(24px,7.7vw,30px); margin:0; font-weight:600; letter-spacing:.06em; text-align:center; line-height:1.4; }
   .card { width:100%; max-width:380px; display:flex; flex-direction:column; gap:16px; }
@@ -169,7 +171,7 @@
   <div class="card" id="confirmCard" style="display:none">
     <p class="lead" id="confirmText"></p>
     <button class="primary" id="confirmYes">登録する</button>
-    <button class="link" id="confirmNo">やめる</button>
+    <button class="secondary" id="confirmNo">やめる</button>
     <button class="link" id="confirmCopy">ほかのブラウザで登録したい（リンクをコピー）</button>
     <p class="note">自分で出したQRコードやリンクでなければ<br>「やめる」を押してください</p>
   </div>
@@ -194,7 +196,7 @@
     <button id="copyLink" class="secondary">リンクをコピー</button>
     <input id="pairLink" type="text" readonly>
     <p class="note">このコードは家の鍵です<br>家族以外には見せないでください</p>
-    <button class="link" id="qrClose">とじる</button>
+    <button class="secondary" id="qrClose">✕ 閉じる</button>
   </div>
   <p class="note" id="browserNote" style="display:none">つながりやすいのはSafariです。<br>うまくいかない時はSafariで開いてください</p>
   <div class="ver note"></div>
@@ -2661,7 +2663,7 @@ var qrcode = function() {
   })();
   window.mimamoriIsLan = isLan;
 
-  const VERSION = '12/23-8';   // 画面に出す版の名前。直すたびに変える
+  const VERSION = '12/23-9';   // 画面に出す版の名前。直すたびに変える
   // 通り道の候補の記録（つながらない時の手がかり）。住所は頭の部分だけ残して伏せる
   const NET = { mine: [], theirs: [], dropped: [], lna: '確認中' };
   // Chromeなどが持つ「このサイトが家の中の端末につないでよいか」の許可。状態だけ調べる
@@ -2728,6 +2730,7 @@ var qrcode = function() {
   let pending = null;
   function card(id) {
     ['pairCard', 'confirmCard', 'roleCard', 'qrCard', 'insecureCard'].forEach(c => { $(c).style.display = c === id ? 'flex' : 'none'; });
+    $('home').classList.toggle('compact', id === 'qrCard');   // QRの画面は、閉じるボタンまで1画面に収める
   }
   function pairUrl(secret) { return location.origin + location.pathname + '#pair=' + secret; }
   function extractKey(text) {
