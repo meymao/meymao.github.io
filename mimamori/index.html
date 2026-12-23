@@ -57,6 +57,29 @@
   #pairLink { display:none; font-size:12px; }
   .link { background:none; border:none; color:var(--dim); font-size:13px; text-decoration:underline; padding:6px; }
 
+  /* つかい方 */
+  #help { align-items:center; padding:28px 22px 40px; gap:26px; overflow-y:auto;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",-apple-system,BlinkMacSystemFont,sans-serif; }
+  #help .wrap { width:100%; max-width:440px; display:flex; flex-direction:column; gap:30px; }
+  #help h1 { font-size:24px; margin:0; text-align:center; font-weight:600; letter-spacing:.06em; }
+  #help h2 { font-size:18px; margin:0 0 16px; font-weight:600; display:flex; align-items:center; gap:12px; }
+  #help h2 .ico { width:44px; height:44px; }
+  #help section { background:#fff; border-radius:24px; padding:22px 20px; box-shadow:0 2px 0 #F0E2CF, 0 10px 24px rgba(120,90,50,.08); }
+  #help ol.todo { padding:0; gap:16px; }
+  #help ol.todo li { align-items:flex-start; }
+  #help ol.todo li span { display:block; }
+  #help ol.todo small, #help dd { display:block; color:#9A8B7D; font-size:13px; line-height:1.8; margin-top:4px; }
+  #help dl { margin:0; display:flex; flex-direction:column; gap:10px; font-size:14px; }
+  #help dt { font-weight:600; } #help dd { margin:0; }
+  #help details { border-top:2px solid #F7ECDC; padding:14px 0; }
+  #help details:first-of-type { border-top:none; padding-top:0; }
+  #help details:last-of-type { padding-bottom:0; }
+  #help summary { font-size:15px; font-weight:600; line-height:1.6; cursor:pointer; display:flex; justify-content:space-between; gap:12px; }
+  #help summary::after { content:"＋"; color:#C9B8A4; flex:none; }
+  #help details[open] summary::after { content:"－"; }
+  #help details p { margin:10px 0 0; font-size:14px; line-height:1.9; color:#6B5E52; }
+  #help .link { color:#9A8B7D; align-self:center; font-size:14px; }
+
   /* 見る側 */
   #viewer .stage { flex:1; position:relative; background:#000; min-height:0; }
   #viewer video#remote { width:100%; height:100%; object-fit:contain; background:#000; }
@@ -93,6 +116,7 @@
   #camera .tools button { font-size:12px; padding:8px 12px; }
   #voiceBadge { position:absolute; left:50%; top:16px; transform:translateX(-50%); display:none;
     background:var(--on); color:#fff; padding:8px 16px; border-radius:999px; font-size:15px; }
+  #tapPlay { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:none; z-index:4; font-size:18px; padding:20px 26px; }
   #startOverlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#000; z-index:5; }
   #startOverlay button { font-size:18px; padding:22px 28px; max-width:86%; line-height:1.7; }
 </style>
@@ -129,6 +153,7 @@
         <button id="keyPasteGo" class="secondary">貼り付けたリンクで登録</button>
       </div>
     </details>
+    <button class="link" data-help>つかい方・よくある質問</button>
   </div>
 
   <div class="card" id="insecureCard" style="display:none">
@@ -150,6 +175,7 @@
       <button class="link" id="showQr">端末を追加</button>
       <button class="link" id="keyReset">鍵を作り直す</button>
     </div>
+    <button class="link" data-help>つかい方・よくある質問</button>
   </div>
 
   <div class="card" id="qrCard" style="display:none">
@@ -163,6 +189,57 @@
     <input id="pairLink" type="text" readonly>
     <p class="note">このコードは家の鍵です<br>家族以外には見せないでください</p>
     <button class="link" id="qrClose">とじる</button>
+  </div>
+</div>
+
+<!-- つかい方 -->
+<div id="help" class="screen">
+  <div class="wrap">
+    <h1>つかい方</h1>
+
+    <section>
+      <h2><span class="ico a"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M27 15c-1-4 1-6 3-7M27 15c1-3 4-4 6-3" fill="none" stroke="#B9814F" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="30" r="14" fill="#FFF4E3"/><circle cx="21.5" cy="29.5" r="1.9" fill="#4B4038"/><circle cx="32.5" cy="29.5" r="1.9" fill="#4B4038"/><circle cx="18" cy="34.5" r="2.6" fill="#FFB9A8"/><circle cx="36" cy="34.5" r="2.6" fill="#FFB9A8"/><path d="M23 35.5q4 3.5 8 0" fill="none" stroke="#4B4038" stroke-width="2" stroke-linecap="round"/></svg></span>こども部屋の端末</h2>
+      <ol class="todo">
+        <li><span>「こども部屋の端末で鍵を作る」を押す<small>最初の1回だけ。この家だけの鍵が自動で作られます</small></span></li>
+        <li><span>「カメラになる」を押し、カメラとマイクを許可する</span></li>
+        <li><span>部屋が映る場所に置く<small>画面は暗いまま、映像と音を送り続けます。充電しながら、画面の自動ロックは「なし」にしてください</small></span></li>
+        <li><span>大人が映像や声をつなぐと、この画面に出る<small>こども側の操作はいりません</small></span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2><span class="ico b"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M11 54c0-9 7-14 16-14s16 5 16 14z" fill="#7FC9AC"/><circle cx="27" cy="25" r="12.5" fill="#FFF4E3"/><path d="M13.5 26C12 14 20 9 27 9s15 5 13.5 17c-2-6-6-9-13.500-9S15.500 20 13.500 26z" fill="#8A6A4F"/><circle cx="22.500" cy="26" r="1.7" fill="#4B4038"/><circle cx="31.500" cy="26" r="1.700" fill="#4B4038"/><path d="M23.500 31q3.500 2.800 7 0" fill="none" stroke="#4B4038" stroke-width="1.900" stroke-linecap="round"/></svg></span>大人の端末</h2>
+      <ol class="todo">
+        <li><span>こども部屋の端末で「端末を追加」を開く</span></li>
+        <li><span>出てきたQRコードを読み取り、「登録する」を押す<small>最初の1回だけ。「共有で送る」やリンクのコピーでも登録できます</small></span></li>
+        <li><span>「ようすを見る」を押す<small>こども部屋の映像と音が出ます</small></span></li>
+        <li><span>呼びかけたいときは、ボタンか声で切り替える</span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>大人の端末のボタン</h2>
+      <dl>
+        <div><dt>部屋の音を聞く</dt><dd>こども部屋の音を出す・消す</dd></div>
+        <div><dt>こちらの映像を見せる</dt><dd>こども部屋の画面に、自分の映像を出す</dd></div>
+        <div><dt>声を届ける</dt><dd>こども部屋に、自分の声を流す</dd></div>
+        <div><dt>声で操作</dt><dd>オンにすると、手を使わずに切り替えられます。「映像つなげて」「音声のみ」「通話終了」「ミュート」「音を出して」</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>よくある質問</h2>
+      <details><summary>つながりません</summary><p>2台が同じWi-Fiにつながっているか、こども部屋の端末が「カメラになる」で開始済みか、画面がロックされていないかを確かめてください。ゲスト用Wi-Fiなど、端末同士の通信を止める設定のネットワークでは使えません。</p></details>
+      <details><summary>カメラとマイクを許可できません</summary><p>SafariやChromeで直接開いてください。ほかのアプリの中で開いたページでは使えません。以前「許可しない」を押した場合は、ブラウザのWebサイト設定でカメラとマイクを「許可」に変えます。</p></details>
+      <details><summary>自分の声が自分の端末から聞こえます</summary><p>2台が同じ部屋にあると、こども部屋の端末のマイクがあなたの声を直接拾い、それが戻ってきます。別の部屋に離すか、「部屋の音を聞く」をオフにしてください。</p></details>
+      <details><summary>家の外から見られますか？</summary><p>見られません。映像と音は家のWi-Fiの中でだけ通るようにしてあり、鍵を登録した端末でも、外出先からはつながりません。</p></details>
+      <details><summary>映像や音は保存されますか？</summary><p>保存されません。端末同士で直接やりとりし、録画や録音はしていません。</p></details>
+      <details><summary>QRコードやリンクを人に見られました</summary><p>QRコードとリンクは鍵そのものです。こども部屋の端末で「鍵を作り直す」を押し、すべての端末を登録し直してください。古い鍵は使えなくなります。</p></details>
+      <details><summary>端末を増やしたい・買い替えました</summary><p>こども部屋の端末で「端末を追加」を開き、新しい端末で読み取ります。こども部屋の端末を替える場合は、新しい端末で鍵を作り直してください。</p></details>
+      <details><summary>注意してほしいこと</summary><p>これは家族の様子を見るための道具で、安全を保証する見守り機器ではありません。通信の状態によっては映像や音が止まることがあります。</p></details>
+    </section>
+
+    <button class="link" id="helpBack">← もどる</button>
   </div>
 </div>
 
@@ -190,6 +267,7 @@
     <video id="parentView" playsinline autoplay></video>
     <div id="idle"><div class="dot"></div><div id="cStatus">準備中…</div></div>
     <div id="voiceBadge">🎙️ おうちの人が話しています</div>
+    <button id="tapPlay">▶︎ タップして映像と音を出す</button>
     <video id="camPreview" playsinline autoplay muted></video>
     <div id="startOverlay"><button id="camStart">📷 タップしてカメラを開始</button></div>
   </div>
@@ -2570,7 +2648,7 @@ var qrcode = function() {
   }
   function show(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id));
-    document.body.classList.toggle('home', id === 'home');
+    document.body.classList.toggle('home', id === 'home' || id === 'help');
   }
   // カメラ・マイクが使えなかった理由を、次にやることが分かる言葉にする
   function mediaProblem(err) {
@@ -2662,6 +2740,8 @@ var qrcode = function() {
     if (!resetArmed) { resetArmed = true; $('keyReset').textContent = 'もう一度押すと消えます（全端末で登録し直し）'; return; }
     store.del('mimamori-key'); location.reload();
   };
+  document.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { show('help'); $('help').scrollTop = 0; });
+  $('helpBack').onclick = () => show('home');
   document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => location.reload());
 
   /* ---------- 見る側（親） ---------- */
@@ -2680,9 +2760,18 @@ var qrcode = function() {
     peer = new Peer(PEER_OPTS);
     peer.on('open', connectToCamera);
     peer.on('call', call => {
-      // こども部屋の端末から映像が届く。こちらからは何も送らない。
-      if (V.watchCall) { try { V.watchCall.close(); } catch {} }
-      V.watchCall = call;
+      if (call.peer !== camId) { try { call.close(); } catch {} return; }   // こども部屋の端末以外からは受けない
+      if (call.metadata && call.metadata.kind === 'talk') {
+        // こちらの映像・声を届ける用。こども部屋の端末からかけてもらい、こちらの映像・声をのせて応答する。
+        if (!V.local) { try { call.close(); } catch {} return; }
+        const old = V.talkCall; V.talkCall = call;
+        if (old) { try { old.close(); } catch {} }
+        call.answer(V.local);
+        return;
+      }
+      // こども部屋の映像・音が届く。こちらからは何も送らない。
+      const old = V.watchCall; V.watchCall = call;
+      if (old) { try { old.close(); } catch {} }
       call.answer();
       call.on('stream', s => {
         const v = $('remote');
@@ -2708,7 +2797,12 @@ var qrcode = function() {
     vStatus('こども部屋につないでいます…');
     const conn = peer.connect(camId, { reliable: true });
     V.conn = conn;
-    conn.on('open', () => { conn.send({ type: 'hello', key }); if (V.local) startTalk(); });
+    conn.on('open', () => { conn.send({ type: 'hello', key }); requestTalk(); });
+    conn.on('data', d => {
+      if (V.conn !== conn || !d || !V.local) return;
+      if (d.type === 'talk-ok') vStatus('● こども部屋に届いています', 'ok');
+      if (d.type === 'talk-blocked') vStatus('こども部屋の端末で、画面のタップが必要です', 'bad');
+    });
     conn.on('close', () => { if (V.conn === conn) viewerRetry('接続が切れました。つなぎ直します…'); });
   }
   function viewerRetry(msg, wait = 2500, fresh = false) {
@@ -2738,17 +2832,19 @@ var qrcode = function() {
       }
       if (V.local) {
         if (V.wantVideo) { $('selfView').srcObject = V.local; $('selfView').style.display = 'block'; }
-        startTalk();
+        requestTalk();
       }
     }
     $('btnShow').classList.toggle('on', V.wantVideo);
     $('btnShow').lastChild.textContent = V.wantVideo ? '映像を見せています' : 'こちらの映像を見せる';
     $('btnTalk').classList.toggle('on', V.wantAudio);
     $('btnTalk').lastChild.textContent = V.wantAudio ? '声を届けています' : '声を届ける';
+    if (!V.local && V.watchCall && $('remote').srcObject) vStatus('● 見守り中', 'ok');
   }
-  function startTalk() {
-    if (!V.local || !peer || !peer.open) return;
-    V.talkCall = peer.call(camId, V.local, { metadata: { key, video: V.wantVideo, audio: V.wantAudio } });
+  // こども部屋の端末に「こちらへかけてください」と頼む。かかってきたら映像・声をのせて応答する。
+  function requestTalk() {
+    if (!V.local || !V.conn || !V.conn.open) return;
+    V.conn.send({ type: 'talk', video: V.wantVideo, audio: V.wantAudio });
   }
   function setTalk(video, audio) {
     if (V.wantVideo === video && V.wantAudio === audio) return;
@@ -2848,7 +2944,7 @@ var qrcode = function() {
   window.addEventListener('hashchange', runHash);
 
   /* ---------- カメラ側（こども部屋の端末） ---------- */
-  const C = { stream: null, facing: 'user', viewers: new Map(), talk: new Map(), wake: null };
+  const C = { stream: null, facing: 'user', viewers: new Map(), talk: new Map(), wake: null, tell: null };
 
   function cStatus(t) { $('cStatus').textContent = t; }
   function startCameraScreen() { mode = 'camera'; show('camera'); }
@@ -2881,26 +2977,17 @@ var qrcode = function() {
     peer.on('open', () => cameraIdle());
     peer.on('connection', conn => {
       conn.on('data', d => {
-        if (!d || d.key !== key && d.type === 'hello') { conn.close(); return; }
-        if (d.type === 'hello') addViewer(conn);
-        if (d.type === 'talk-end' && C.viewers.has(conn.peer)) endTalk(conn.peer);
+        if (!d) return;
+        if (d.type === 'hello') { if (d.key !== key) { conn.close(); return; } addViewer(conn); return; }
+        const known = C.viewers.get(conn.peer);
+        if (!known || known.conn !== conn) return;          // 鍵を確認できた端末からだけ受け付ける
+        if (d.type === 'talk') startTalkTo(conn, !!d.video, !!d.audio);
+        if (d.type === 'talk-end') endTalk(conn.peer);
       });
       conn.on('close', () => removeViewer(conn.peer));
     });
-    peer.on('call', call => {
-      // 親の端末から映像・声が届く。鍵が合うものだけ受ける。
-      if (!call.metadata || call.metadata.key !== key) { call.close(); return; }
-      endTalk(call.peer);
-      C.talk.set(call.peer, call);
-      call.answer();
-      call.on('stream', s => {
-        const v = $('parentView'); if (v.srcObject !== s) v.srcObject = s; v.play().catch(() => {});
-        v.style.display = call.metadata.video ? 'block' : 'none';
-        $('voiceBadge').style.display = (!call.metadata.video && call.metadata.audio) ? 'block' : 'none';
-        $('idle').style.display = call.metadata.video ? 'none' : 'flex';
-      });
-      watchIce(call, () => { if (C.talk.get(call.peer) === call) endTalk(call.peer); });
-    });
+    // この端末は、外からかかってくる通話を受けない（こちらからかけるだけ）
+    peer.on('call', call => { try { call.close(); } catch {} });
     peer.on('disconnected', () => { cStatus('つなぎ直しています…'); setTimeout(() => { try { peer.reconnect(); } catch {} }, 2000); });
     peer.on('error', e => {
       if (e.type === 'unavailable-id') cStatus('別の端末がすでにカメラになっています。少し待ってやり直します…');
@@ -2918,6 +3005,28 @@ var qrcode = function() {
     watchIce(call, () => { const v = C.viewers.get(conn.peer); if (v && v.call === call) removeViewer(conn.peer); });
     cameraIdle();
   }
+  // 大人の端末の映像・声を受け取る。こちらからかけ、相手が映像・声をのせて応答する。
+  function startTalkTo(conn, video, audio) {
+    const id = conn.peer;
+    endTalk(id);
+    const call = peer.call(id, C.stream, { metadata: { kind: 'talk' } });
+    C.talk.set(id, call);
+    const tell = type => { try { if (conn.open) conn.send({ type }); } catch {} };
+    call.on('stream', s => {
+      if (C.talk.get(id) !== call) return;
+      const v = $('parentView'); if (v.srcObject !== s) v.srcObject = s;
+      v.style.display = video ? 'block' : 'none';
+      $('voiceBadge').style.display = (!video && audio) ? 'block' : 'none';
+      $('idle').style.display = video ? 'none' : 'flex';
+      C.tell = tell;
+      v.play().then(() => { $('tapPlay').style.display = 'none'; tell('talk-ok'); })
+        .catch(err => {
+          if (!err || err.name !== 'NotAllowedError') return;
+          $('tapPlay').style.display = 'block'; tell('talk-blocked');   // ブラウザが自動再生を止めた
+        });
+    });
+    watchIce(call, () => { if (C.talk.get(id) === call) endTalk(id); });
+  }
   function removeViewer(id) {
     const v = C.viewers.get(id);
     if (v) { try { v.call.close(); } catch {} C.viewers.delete(id); }
@@ -2930,9 +3039,12 @@ var qrcode = function() {
     C.talk.delete(id);
     if (C.talk.size === 0) {
       const v = $('parentView'); v.srcObject = null; v.style.display = 'none';
-      $('voiceBadge').style.display = 'none'; $('idle').style.display = 'flex';
+      $('voiceBadge').style.display = 'none'; $('idle').style.display = 'flex'; $('tapPlay').style.display = 'none';
     }
   }
+  $('tapPlay').onclick = () => {
+    $('parentView').play().then(() => { $('tapPlay').style.display = 'none'; if (C.tell) C.tell('talk-ok'); }).catch(() => {});
+  };
   $('btnFlip').onclick = async () => {
     if (!C.stream) return;
     C.facing = C.facing === 'user' ? 'environment' : 'user';
@@ -2942,6 +3054,10 @@ var qrcode = function() {
     const newTrack = fresh.getVideoTracks()[0], old = C.stream.getVideoTracks()[0];
     C.viewers.forEach(v => {
       const sender = v.call.peerConnection && v.call.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+      if (sender) sender.replaceTrack(newTrack);
+    });
+    C.talk.forEach(call => {
+      const sender = call.peerConnection && call.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
       if (sender) sender.replaceTrack(newTrack);
     });
     C.stream.removeTrack(old); old.stop(); C.stream.addTrack(newTrack);
