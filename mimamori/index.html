@@ -124,7 +124,15 @@
   #voiceBadge { position:absolute; left:50%; top:16px; transform:translateX(-50%); display:none;
     background:var(--on); color:#fff; padding:8px 16px; border-radius:999px; font-size:15px; }
   #tapPlay { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:none; z-index:4; font-size:18px; padding:20px 26px; }
-  #startOverlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#000; z-index:5; }
+  #startOverlay { position:absolute; inset:0; display:flex; flex-direction:column; gap:22px; align-items:center; justify-content:center; background:#000; z-index:5; padding:20px; }
+  #startOverlay p { margin:0; max-width:26em; text-align:center; font-size:14px; line-height:1.9; color:var(--dim); }
+  #approve { position:absolute; inset:0; display:none; flex-direction:column; gap:18px; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.88); z-index:6; padding:24px; text-align:center; }
+  #approve p { margin:0; font-size:18px; line-height:1.8; max-width:22em; }
+  #approve small { color:var(--dim); font-size:13px; line-height:1.8; max-width:24em; }
+  #approve .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  #approve button { font-size:17px; padding:16px 26px; border-radius:999px; }
+  #approveYes { background:var(--accent); border-color:var(--accent); color:#06281c; }
   #startOverlay button { font-size:18px; padding:22px 28px; max-width:86%; line-height:1.7; }
 </style>
 </head>
@@ -183,6 +191,7 @@
       <button class="link" id="showQr">端末を追加</button>
       <button class="link" id="keyReset">鍵を作り直す</button>
     </div>
+    <button class="link" id="revoke" style="display:none"></button>
     <button class="link" data-help>つかい方・よくある質問</button>
   </div>
 
@@ -223,7 +232,7 @@
         <li><span>「こども部屋の端末で鍵を作る」を押す<small>最初の1回だけ。この家だけの鍵が自動で作られます</small></span></li>
         <li><span>「カメラになる」を押し、カメラとマイクを許可する</span></li>
         <li><span>部屋が映る場所に置く<small>画面は暗いまま、映像と音を送り続けます。充電しながら、画面の自動ロックは「なし」にしてください</small></span></li>
-        <li><span>大人が映像や声をつなぐと、この画面に出る<small>こども側の操作はいりません</small></span></li>
+        <li><span>大人が映像や声をつなぐと、この画面に出る<small>見ている端末の数も、この画面に出ます</small></span></li>
       </ol>
     </section>
 
@@ -232,7 +241,7 @@
       <ol class="todo">
         <li><span>こども部屋の端末で「端末を追加」を開く</span></li>
         <li><span>出てきたQRコードを読み取り、「登録する」を押す<small>最初の1回だけ。「共有で送る」やリンクのコピーでも登録できます</small></span></li>
-        <li><span>「ようすを見る」を押す<small>こども部屋の映像と音が出ます</small></span></li>
+        <li><span>「ようすを見る」を押す<small>初めての端末は、こども部屋の端末で「許可する」を押すと映ります</small></span></li>
         <li><span>呼びかけたいときは、ボタンか声で切り替える</span></li>
       </ol>
     </section>
@@ -244,6 +253,15 @@
         <div><dt>こちらの映像を見せる</dt><dd>こども部屋の画面に、自分の映像を出す</dd></div>
         <div><dt>声を届ける</dt><dd>こども部屋に、自分の声を流す</dd></div>
         <div><dt>声で操作</dt><dd>オンにすると、手を使わずに切り替えられます。「映像つなげて」「音声のみ」「通話終了」「ミュート」「音を出して」</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>使うときの約束</h2>
+      <dl>
+        <div><dt>映る人に知らせる</dt><dd>家族、来客、シッターなど、映る人・声が入る人には、この道具を使っていることを伝えてください</dd></div>
+        <div><dt>こっそり使わない</dt><dd>本人の同意なく、人を撮影したり会話を聞いたりする目的では使わないでください。国や地域によっては法律で禁じられています</dd></div>
+        <div><dt>録画・録音はしません</dt><dd>この道具に、映像や音を残す機能はありません</dd></div>
       </dl>
     </section>
 
@@ -260,6 +278,8 @@
       <details><summary>映像や音は保存されますか？</summary><p>保存されません。端末同士で直接やりとりし、録画や録音はしていません。</p></details>
       <details><summary>QRコードやリンクを人に見られました</summary><p>QRコードとリンクは鍵そのものです。こども部屋の端末で「鍵を作り直す」を押し、すべての端末を登録し直してください。古い鍵は使えなくなります。</p></details>
       <details><summary>端末を増やしたい・買い替えました</summary><p>こども部屋の端末で「端末を追加」を開き、新しい端末で読み取ります。こども部屋の端末を替える場合は、新しい端末で鍵を作り直してください。</p></details>
+      <details><summary>「新しい端末が見ようとしています」と出ます</summary><p>初めてつなぐ端末は、こども部屋の端末で一度「許可する」を押すまで映像を見られません。鍵が人に知られても、黙って見られないようにするためです。心当たりがなければ「ことわる」を押してください。一度許可した端末は、次からは聞かれません。</p></details>
+      <details><summary>知らない端末を許可してしまいました</summary><p>こども部屋の端末の最初の画面で「許可した端末を取り消す」を押すと、すべての端末がもう一度許可待ちになります。鍵そのものが知られた心配があるなら、「鍵を作り直す」も行ってください。</p></details>
       <details><summary>注意してほしいこと</summary><p>これは家族の様子を見るための道具で、安全を保証する見守り機器ではありません。通信の状態によっては映像や音が止まることがあります。</p></details>
     </section>
 
@@ -294,7 +314,15 @@
     <div id="voiceBadge">🎙️ おうちの人が話しています</div>
     <button id="tapPlay">▶︎ タップして映像と音を出す</button>
     <video id="camPreview" playsinline autoplay muted></video>
-    <div id="startOverlay"><button id="camStart">📷 タップしてカメラを開始</button></div>
+    <div id="approve">
+      <p id="approveText"></p>
+      <div class="row"><button id="approveYes">許可する</button><button id="approveNo">ことわる</button></div>
+      <small>心当たりのない端末なら「ことわる」を押してください</small>
+    </div>
+    <div id="startOverlay">
+      <p>この端末のカメラの映像とマイクの音が、登録した端末に送られます。<br>映る人・声が入る人に、あらかじめ知らせてください。</p>
+      <button id="camStart">📷 タップしてカメラを開始</button>
+    </div>
   </div>
   <div class="tools">
     <button id="btnFlip">カメラ切替</button>
@@ -2663,7 +2691,7 @@ var qrcode = function() {
   })();
   window.mimamoriIsLan = isLan;
 
-  const VERSION = '12/23-9';   // 画面に出す版の名前。直すたびに変える
+  const VERSION = '12/23-10';   // 画面に出す版の名前。直すたびに変える
   // 通り道の候補の記録（つながらない時の手がかり）。住所は頭の部分だけ残して伏せる
   const NET = { mine: [], theirs: [], dropped: [], lna: '確認中' };
   // Chromeなどが持つ「このサイトが家の中の端末につないでよいか」の許可。状態だけ調べる
@@ -2796,17 +2824,24 @@ var qrcode = function() {
     try { await navigator.share({ title: 'こども部屋 みまもり', url: $('pairLink').value }); } catch {}
   };
   $('qrClose').onclick = () => { $('qrBox').innerHTML = ''; $('pairLink').value = ''; $('pairLink').style.display = 'none'; card('roleCard'); };
+  function showRevoke() {
+    let n = 0;
+    try { n = Object.keys(JSON.parse(store.get('mimamori-approved') || '{}') || {}).length; } catch {}
+    $('revoke').style.display = n ? 'block' : 'none';
+    $('revoke').textContent = '許可した端末を取り消す（' + n + '台）';
+  }
+  $('revoke').onclick = () => { store.del('mimamori-approved'); $('revoke').textContent = '取り消しました'; };
   let resetArmed = false;
   $('keyReset').onclick = () => {
     if (!resetArmed) { resetArmed = true; $('keyReset').textContent = 'もう一度押すと消えます（全端末で登録し直し）'; return; }
-    store.del('mimamori-key'); location.reload();
+    store.del('mimamori-key'); store.del('mimamori-approved'); location.reload();
   };
   document.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { show('help'); $('help').scrollTop = 0; });
   $('helpBack').onclick = () => show('home');
   document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => location.reload());
 
   /* ---------- 見る側（親） ---------- */
-  const V = { conn: null, connTimer: null, watchCall: null, talkCall: null, local: null, wantVideo: false, wantAudio: false, listening: true };
+  const V = { denied: false, conn: null, connTimer: null, watchCall: null, talkCall: null, local: null, wantVideo: false, wantAudio: false, listening: true };
 
   function vStatus(text, cls) { const el = $('vStatus'); el.textContent = text; el.className = 'status ' + (cls || ''); }
 
@@ -2876,7 +2911,7 @@ var qrcode = function() {
     V.connTimer = stuck(12000, false);
     conn.on('open', () => {
       clearTimeout(V.connTimer); $('vDiag').style.display = 'none';
-      conn.send({ type: 'hello', key, v: VERSION }); requestTalk();
+      conn.send({ type: 'hello', key, v: VERSION, device: deviceId(), label: deviceLabel() }); requestTalk();
       setTimeout(() => {
         if (V.conn === conn && conn.open && sameVersion === null) versionProblem();   // 返事がない＝古い版
       }, 4000);
@@ -2884,18 +2919,35 @@ var qrcode = function() {
     conn.on('data', d => {
       if (V.conn !== conn || !d) return;
       if (d.type === 'version') { sameVersion = d.v === VERSION; if (!sameVersion) versionProblem(); return; }
+      if (d.type === 'wait') { vStatus('こども部屋の端末で「許可する」を押してください（初めての端末の確認です）'); return; }
+      if (d.type === 'denied') { V.denied = true; vStatus('こども部屋の端末で許可されませんでした。「閉じる」を押してやり直せます', 'bad'); return; }
       if (!V.local) return;
       if (d.type === 'talk-ok') vStatus('● こども部屋に届いています', 'ok');
       if (d.type === 'talk-blocked') vStatus('こども部屋の端末で、画面のタップが必要です', 'bad');
     });
     conn.on('close', () => { if (V.conn === conn) viewerRetry('接続が切れました。つなぎ直します…'); });
   }
+  // この端末を見分けるための番号（鍵とは別。こども部屋の端末が「許可した端末」を覚えるのに使う）
+  function deviceId() {
+    let id = store.get('mimamori-device');
+    if (!id || !KEY_RE.test(id)) {
+      id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+      store.set('mimamori-device', id);
+    }
+    return id;
+  }
+  function deviceLabel() {
+    const u = navigator.userAgent;
+    const dev = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Macintosh/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : '端末';
+    const br = /Edg/.test(u) ? 'Edge' : /CriOS|Chrome/.test(u) ? 'Chrome' : /FxiOS|Firefox/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'ブラウザ';
+    return dev + '・' + br;
+  }
   function versionProblem() {
     $('vDiag').textContent = 'こども部屋の端末と版が違います（この端末は ' + VERSION + '）。両方の端末でページを再読み込みしてください';
     $('vDiag').style.display = 'block';
   }
   function viewerRetry(msg, wait = 2500, fresh = false) {
-    if (mode !== 'viewer') return;
+    if (mode !== 'viewer' || V.denied) return;
     vStatus(msg, 'bad');
     clearTimeout(retryTimer);
     retryTimer = setTimeout(() => {
@@ -3033,7 +3085,7 @@ var qrcode = function() {
   window.addEventListener('hashchange', runHash);
 
   /* ---------- カメラ側（こども部屋の端末） ---------- */
-  const C = { stream: null, facing: 'user', viewers: new Map(), talk: new Map(), wake: null, wakeNote: '', tell: null };
+  const C = { stream: null, facing: 'user', viewers: new Map(), talk: new Map(), wake: null, wakeNote: '', tell: null, pending: [], asking: false, audio: null };
 
   function cStatus(t) { $('cStatus').textContent = t; }
   function startCameraScreen() { mode = 'camera'; show('camera'); }
@@ -3046,6 +3098,7 @@ var qrcode = function() {
       return;
     }
     $('camPreview').srcObject = C.stream;
+    try { C.audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {}   // タップ中に音を出せるようにしておく
     $('parentView').play().catch(() => {});   // タップ中に再生を許可しておく（あとで音を出せるように）
     $('startOverlay').style.display = 'none';
     keepAwake();
@@ -3074,14 +3127,25 @@ var qrcode = function() {
           if (d.key !== key) { conn.close(); return; }
           try { conn.send({ type: 'version', v: VERSION }); } catch {}
           $('cNote').textContent = d.v === VERSION ? C.wakeNote : '大人の端末と版が違います（この端末は ' + VERSION + '）。両方の端末でページを再読み込みしてください';
-          addViewer(conn); return;
+          const dev = typeof d.device === 'string' && KEY_RE.test(d.device) ? d.device : null;
+          if (dev && approvedList()[dev]) { addViewer(conn); return; }
+          // 初めての端末：この端末で「許可する」が押されるまで、映像は送らない
+          C.pending.push({ conn, dev, label: String(d.label || '端末').slice(0, 24) });
+          try { conn.send({ type: 'wait' }); } catch {}
+          nextApproval();
+          return;
         }
         const known = C.viewers.get(conn.peer);
         if (!known || known.conn !== conn) return;          // 鍵を確認できた端末からだけ受け付ける
         if (d.type === 'talk') startTalkTo(conn, !!d.video, !!d.audio);
         if (d.type === 'talk-end') endTalk(conn.peer);
       });
-      conn.on('close', () => removeViewer(conn.peer));
+      conn.on('close', () => {
+        removeViewer(conn.peer);
+        const showing = C.pending[0] && C.pending[0].conn === conn;
+        C.pending = C.pending.filter(p => p.conn !== conn);
+        if (showing) { C.asking = false; nextApproval(); }
+      });
     });
     // この端末は、外からかかってくる通話を受けない（こちらからかけるだけ）
     peer.on('call', call => { try { call.close(); } catch {} });
@@ -3094,7 +3158,46 @@ var qrcode = function() {
       retryTimer = setTimeout(newCameraPeer, 6000);
     });
   }
-  function cameraIdle() { cStatus(C.viewers.size ? '見守り中' : '待機中'); }
+  function cameraIdle() { cStatus(C.viewers.size ? 'いま ' + C.viewers.size + ' 台が見ています' : '待機中（だれも見ていません）'); }
+  function approvedList() {
+    try { return JSON.parse(store.get('mimamori-approved') || '{}') || {}; } catch { return {}; }
+  }
+  function chime() {
+    try {
+      C.audio = C.audio || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.28].forEach((t, i) => {
+        const o = C.audio.createOscillator(), g = C.audio.createGain();
+        o.frequency.value = i ? 880 : 660; g.gain.value = 0.2;
+        o.connect(g); g.connect(C.audio.destination);
+        o.start(C.audio.currentTime + t); o.stop(C.audio.currentTime + t + 0.22);
+      });
+    } catch {}
+  }
+  function nextApproval() {
+    if (C.asking) return;
+    const p = C.pending[0];
+    if (!p) { $('approve').style.display = 'none'; return; }
+    C.asking = true;
+    $('approveText').textContent = '新しい端末（' + p.label + '）が、この部屋を見ようとしています。許可しますか？';
+    $('approve').style.display = 'flex';
+    chime();
+  }
+  function answerApproval(ok) {
+    const p = C.pending.shift();
+    C.asking = false;
+    if (p && p.conn.open) {
+      if (ok) {
+        if (p.dev) { const list = approvedList(); list[p.dev] = p.label; store.set('mimamori-approved', JSON.stringify(list)); }
+        addViewer(p.conn);
+      } else {
+        try { p.conn.send({ type: 'denied' }); } catch {}
+        setTimeout(() => { try { p.conn.close(); } catch {} }, 500);
+      }
+    }
+    nextApproval();
+  }
+  $('approveYes').onclick = () => answerApproval(true);
+  $('approveNo').onclick = () => answerApproval(false);
   function addViewer(conn) {
     removeViewer(conn.peer);
     const call = peer.call(conn.peer, C.stream);
@@ -3173,6 +3276,7 @@ var qrcode = function() {
   $('goViewer').onclick = startViewer;
   $('goCamera').onclick = startCameraScreen;
   initHome().then(runHash);
+  showRevoke();
 })();
 </script>
 </body>
