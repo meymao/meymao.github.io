@@ -85,8 +85,10 @@
   #viewer video#remote { width:100%; height:100%; object-fit:contain; background:#000; }
   #selfView { position:absolute; right:10px; top:10px; width:26%; max-width:160px; border-radius:10px;
     border:2px solid var(--on); display:none; background:#000; transform:scaleX(-1); }
-  .status { position:absolute; left:10px; top:10px; font-size:12px; background:rgba(0,0,0,.55);
-    padding:6px 10px; border-radius:999px; color:var(--dim); }
+  .status { position:absolute; left:10px; top:10px; max-width:calc(100% - 20px); font-size:13px; line-height:1.6; background:rgba(0,0,0,.6);
+    padding:6px 12px; border-radius:14px; color:var(--dim); z-index:2; }
+  #vDiag { position:absolute; left:10px; right:10px; top:84px; display:none; font-size:12px; line-height:1.7; color:var(--warn);
+    background:rgba(0,0,0,.7); padding:8px 12px; border-radius:12px; z-index:2; }
   .status.ok { color:var(--accent); }
   .status.bad { color:var(--warn); }
   .bar { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:10px; background:var(--bg); }
@@ -110,6 +112,8 @@
   #idle { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:10px; color:#3d4652; font-size:14px; }
   #idle .dot { width:10px; height:10px; border-radius:50%; background:#274a3d; }
+  #cNote { max-width:80%; text-align:center; font-size:13px; color:#7d6a3a; line-height:1.7; }
+  #cVer { font-size:11px; }
   #camPreview { position:absolute; right:10px; bottom:10px; width:30%; max-width:240px; border-radius:10px;
     border:1px solid var(--line); background:#000; }
   #camera .tools { display:flex; gap:8px; padding:8px; justify-content:center; opacity:.55; }
@@ -190,6 +194,7 @@
     <p class="note">このコードは家の鍵です<br>家族以外には見せないでください</p>
     <button class="link" id="qrClose">とじる</button>
   </div>
+  <div class="ver note"></div>
 </div>
 
 <!-- つかい方 -->
@@ -249,6 +254,7 @@
     <video id="remote" playsinline autoplay muted></video>
     <video id="selfView" playsinline autoplay muted></video>
     <div class="status" id="vStatus">接続中…</div>
+    <div id="vDiag"></div>
     <button id="unmuteTap">🔊 タップして部屋の音を出す</button>
     <div id="heard"></div>
   </div>
@@ -265,7 +271,7 @@
 <div id="camera" class="screen">
   <div class="stage">
     <video id="parentView" playsinline autoplay></video>
-    <div id="idle"><div class="dot"></div><div id="cStatus">準備中…</div></div>
+    <div id="idle"><div class="dot"></div><div id="cStatus">準備中…</div><div id="cNote"></div><div id="cVer"></div></div>
     <div id="voiceBadge">🎙️ おうちの人が話しています</div>
     <button id="tapPlay">▶︎ タップして映像と音を出す</button>
     <video id="camPreview" playsinline autoplay muted></video>
@@ -2623,10 +2629,13 @@ var qrcode = function() {
       get onicecandidate() { return super.onicecandidate; }
       set onicecandidate(fn) {
         super.onicecandidate = typeof fn !== 'function' ? fn
-          : e => { if (!e.candidate || isLan(e.candidate.candidate)) fn.call(this, e); };
+          : e => {
+              if (e.candidate && e.candidate.candidate) { if (isLan(e.candidate.candidate)) NET.mine++; else NET.dropped++; }
+              if (!e.candidate || isLan(e.candidate.candidate)) fn.call(this, e);
+            };
       }
       addIceCandidate(c, ...rest) {
-        if (c && c.candidate && !isLan(c.candidate)) return Promise.resolve();
+        if (c && c.candidate) { if (isLan(c.candidate)) NET.theirs++; else { NET.dropped++; return Promise.resolve(); } }
         return super.addIceCandidate(c, ...rest);
       }
       setRemoteDescription(d, ...rest) { return super.setRemoteDescription(stripSdp(d), ...rest); }
@@ -2635,6 +2644,8 @@ var qrcode = function() {
   })();
   window.mimamoriIsLan = isLan;
 
+  const VERSION = '12/23-3';   // 画面に出す版の名前。直すたびに変える
+  const NET = { mine: 0, theirs: 0, dropped: 0 };   // 通り道の候補の数（つながらない時の手がかり）
   let camId = null, key = null;   // 家の鍵から作る、カメラの呼び出し番号と確認用の値
   let peer = null, retryTimer = null, mode = null;
 
@@ -2745,7 +2756,7 @@ var qrcode = function() {
   document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => location.reload());
 
   /* ---------- 見る側（親） ---------- */
-  const V = { conn: null, watchCall: null, talkCall: null, local: null, wantVideo: false, wantAudio: false, listening: true };
+  const V = { conn: null, connTimer: null, watchCall: null, talkCall: null, local: null, wantVideo: false, wantAudio: false, listening: true };
 
   function vStatus(text, cls) { const el = $('vStatus'); el.textContent = text; el.className = 'status ' + (cls || ''); }
 
@@ -2789,21 +2800,44 @@ var qrcode = function() {
     });
     peer.on('disconnected', () => { try { peer.reconnect(); } catch {} });
     peer.on('error', e => {
-      if (e.type === 'peer-unavailable') viewerRetry('こども部屋の端末が見つかりません。待機中…', 5000);
+      if (e.type === 'peer-unavailable') viewerRetry('こども部屋の端末が見つかりません。「カメラになる」で開始しているか確かめてください', 5000);
       else viewerRetry('接続エラー。つなぎ直します…', 5000, true);
     });
   }
   function connectToCamera() {
     vStatus('こども部屋につないでいます…');
+    $('vDiag').style.display = 'none';
+    NET.mine = NET.theirs = NET.dropped = 0;
     const conn = peer.connect(camId, { reliable: true });
     V.conn = conn;
-    conn.on('open', () => { conn.send({ type: 'hello', key }); requestTalk(); });
+    let sameVersion = null;
+    // 相手は見つかったのに通り道ができない時（別のWi-Fi、相手の画面が消えている等）は、ここで気づく
+    clearTimeout(V.connTimer);
+    V.connTimer = setTimeout(() => {
+      if (V.conn !== conn || conn.open) return;
+      $('vDiag').textContent = '通り道の候補：この端末 ' + NET.mine + '・こども部屋 ' + NET.theirs + '（家の外向き ' + NET.dropped + ' 件は使いません）／版 ' + VERSION;
+      $('vDiag').style.display = 'block';
+      viewerRetry('つながりません。こども部屋の端末の画面がついているか、同じWi-Fiかを確かめてください', 6000, true);
+    }, 12000);
+    conn.on('open', () => {
+      clearTimeout(V.connTimer);
+      conn.send({ type: 'hello', key, v: VERSION }); requestTalk();
+      setTimeout(() => {
+        if (V.conn === conn && conn.open && sameVersion === null) versionProblem();   // 返事がない＝古い版
+      }, 4000);
+    });
     conn.on('data', d => {
-      if (V.conn !== conn || !d || !V.local) return;
+      if (V.conn !== conn || !d) return;
+      if (d.type === 'version') { sameVersion = d.v === VERSION; if (!sameVersion) versionProblem(); return; }
+      if (!V.local) return;
       if (d.type === 'talk-ok') vStatus('● こども部屋に届いています', 'ok');
       if (d.type === 'talk-blocked') vStatus('こども部屋の端末で、画面のタップが必要です', 'bad');
     });
     conn.on('close', () => { if (V.conn === conn) viewerRetry('接続が切れました。つなぎ直します…'); });
+  }
+  function versionProblem() {
+    $('vDiag').textContent = 'こども部屋の端末と版が違います（この端末は ' + VERSION + '）。両方の端末でページを再読み込みしてください';
+    $('vDiag').style.display = 'block';
   }
   function viewerRetry(msg, wait = 2500, fresh = false) {
     if (mode !== 'viewer') return;
@@ -2944,7 +2978,7 @@ var qrcode = function() {
   window.addEventListener('hashchange', runHash);
 
   /* ---------- カメラ側（こども部屋の端末） ---------- */
-  const C = { stream: null, facing: 'user', viewers: new Map(), talk: new Map(), wake: null, tell: null };
+  const C = { stream: null, facing: 'user', viewers: new Map(), talk: new Map(), wake: null, wakeNote: '', tell: null };
 
   function cStatus(t) { $('cStatus').textContent = t; }
   function startCameraScreen() { mode = 'camera'; show('camera'); }
@@ -2963,7 +2997,10 @@ var qrcode = function() {
     newCameraPeer();
   };
   async function keepAwake() {
-    try { if ('wakeLock' in navigator) C.wake = await navigator.wakeLock.request('screen'); } catch {}
+    let ok = false;
+    try { if ('wakeLock' in navigator) { C.wake = await navigator.wakeLock.request('screen'); ok = true; } } catch {}
+    C.wakeNote = ok ? '' : 'この端末は画面が自動で消えることがあります。設定で自動ロックを「なし」にしてください';
+    $('cNote').textContent = C.wakeNote;
   }
   document.addEventListener('visibilitychange', () => {
     if (mode === 'camera' && document.visibilityState === 'visible' && C.stream) keepAwake();
@@ -2978,7 +3015,12 @@ var qrcode = function() {
     peer.on('connection', conn => {
       conn.on('data', d => {
         if (!d) return;
-        if (d.type === 'hello') { if (d.key !== key) { conn.close(); return; } addViewer(conn); return; }
+        if (d.type === 'hello') {
+          if (d.key !== key) { conn.close(); return; }
+          try { conn.send({ type: 'version', v: VERSION }); } catch {}
+          $('cNote').textContent = d.v === VERSION ? C.wakeNote : '大人の端末と版が違います（この端末は ' + VERSION + '）。両方の端末でページを再読み込みしてください';
+          addViewer(conn); return;
+        }
         const known = C.viewers.get(conn.peer);
         if (!known || known.conn !== conn) return;          // 鍵を確認できた端末からだけ受け付ける
         if (d.type === 'talk') startTalkTo(conn, !!d.video, !!d.audio);
@@ -3069,6 +3111,8 @@ var qrcode = function() {
     $('btnPreview').textContent = hide ? 'プレビューを出す' : 'プレビューを隠す';
   };
 
+  document.querySelectorAll('.ver').forEach(e => { e.textContent = '版 ' + VERSION; });
+  $('cVer').textContent = '版 ' + VERSION;
   $('goViewer').onclick = startViewer;
   $('goCamera').onclick = startCameraScreen;
   initHome().then(runHash);
