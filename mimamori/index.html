@@ -2630,12 +2630,12 @@ var qrcode = function() {
       set onicecandidate(fn) {
         super.onicecandidate = typeof fn !== 'function' ? fn
           : e => {
-              if (e.candidate && e.candidate.candidate) { if (isLan(e.candidate.candidate)) NET.mine++; else NET.dropped++; }
+              if (e.candidate && e.candidate.candidate) (isLan(e.candidate.candidate) ? NET.mine : NET.dropped).push(candLabel(e.candidate.candidate));
               if (!e.candidate || isLan(e.candidate.candidate)) fn.call(this, e);
             };
       }
       addIceCandidate(c, ...rest) {
-        if (c && c.candidate) { if (isLan(c.candidate)) NET.theirs++; else { NET.dropped++; return Promise.resolve(); } }
+        if (c && c.candidate) { if (isLan(c.candidate)) NET.theirs.push(candLabel(c.candidate)); else { NET.dropped.push('相手 ' + candLabel(c.candidate)); return Promise.resolve(); } }
         return super.addIceCandidate(c, ...rest);
       }
       setRemoteDescription(d, ...rest) { return super.setRemoteDescription(stripSdp(d), ...rest); }
@@ -2644,8 +2644,22 @@ var qrcode = function() {
   })();
   window.mimamoriIsLan = isLan;
 
-  const VERSION = '12/23-3';   // 画面に出す版の名前。直すたびに変える
-  const NET = { mine: 0, theirs: 0, dropped: 0 };   // 通り道の候補の数（つながらない時の手がかり）
+  const VERSION = '12/23-4';   // 画面に出す版の名前。直すたびに変える
+  // 通り道の候補の記録（つながらない時の手がかり）。住所は頭の部分だけ残して伏せる
+  const NET = { mine: [], theirs: [], dropped: [] };
+  function candLabel(cand) {
+    const p = String(cand).trim().split(/\s+/);
+    if (p.length < 8) return '?';
+    const a = p[4].toLowerCase();
+    let where = a.endsWith('.local') ? '名前' : a.includes(':') ? 'v6 ' + a.split(':')[0] : 'v4 ' + a.split('.').slice(0, 2).join('.');
+    return where + (p[7] === 'host' ? '' : ' ' + p[7]) + (p[2].toLowerCase() === 'udp' ? '' : ' ' + p[2].toLowerCase());
+  }
+  function netReport(conn) {
+    const pc = conn && conn.peerConnection;
+    const list = a => a.length ? a.join('、') : 'なし';
+    return '版 ' + VERSION + '／状態 ' + (pc ? pc.iceConnectionState : '不明') +
+      '／この端末［' + list(NET.mine) + '］／こども部屋［' + list(NET.theirs) + '］／使わない［' + list(NET.dropped) + '］';
+  }
   let camId = null, key = null;   // 家の鍵から作る、カメラの呼び出し番号と確認用の値
   let peer = null, retryTimer = null, mode = null;
 
@@ -2807,20 +2821,23 @@ var qrcode = function() {
   function connectToCamera() {
     vStatus('こども部屋につないでいます…');
     $('vDiag').style.display = 'none';
-    NET.mine = NET.theirs = NET.dropped = 0;
+    NET.mine = []; NET.theirs = []; NET.dropped = [];
     const conn = peer.connect(camId, { reliable: true });
     V.conn = conn;
     let sameVersion = null;
     // 相手は見つかったのに通り道ができない時（別のWi-Fi、相手の画面が消えている等）は、ここで気づく
     clearTimeout(V.connTimer);
-    V.connTimer = setTimeout(() => {
+    const stuck = (after, giveUp) => setTimeout(() => {
       if (V.conn !== conn || conn.open) return;
-      $('vDiag').textContent = '通り道の候補：この端末 ' + NET.mine + '・こども部屋 ' + NET.theirs + '（家の外向き ' + NET.dropped + ' 件は使いません）／版 ' + VERSION;
+      $('vDiag').textContent = netReport(conn);
       $('vDiag').style.display = 'block';
-      viewerRetry('つながりません。こども部屋の端末の画面がついているか、同じWi-Fiかを確かめてください', 6000, true);
-    }, 12000);
+      vStatus('つながりません。こども部屋の端末の画面がついているか、同じWi-Fiかを確かめてください', 'bad');
+      if (giveUp) viewerRetry('つながりません。つなぎ直します…', 2000, true);
+      else V.connTimer = stuck(28000, true);     // すぐには切らず、時間がかかっているだけの場合を待つ
+    }, after);
+    V.connTimer = stuck(12000, false);
     conn.on('open', () => {
-      clearTimeout(V.connTimer);
+      clearTimeout(V.connTimer); $('vDiag').style.display = 'none';
       conn.send({ type: 'hello', key, v: VERSION }); requestTalk();
       setTimeout(() => {
         if (V.conn === conn && conn.open && sameVersion === null) versionProblem();   // 返事がない＝古い版
