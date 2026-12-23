@@ -170,6 +170,7 @@
     <p class="lead" id="confirmText"></p>
     <button class="primary" id="confirmYes">登録する</button>
     <button class="link" id="confirmNo">やめる</button>
+    <button class="link" id="confirmCopy">ほかのブラウザで登録したい（リンクをコピー）</button>
     <p class="note">自分で出したQRコードやリンクでなければ<br>「やめる」を押してください</p>
   </div>
 
@@ -2645,7 +2646,7 @@ var qrcode = function() {
   })();
   window.mimamoriIsLan = isLan;
 
-  const VERSION = '12/23-6';   // 画面に出す版の名前。直すたびに変える
+  const VERSION = '12/23-7';   // 画面に出す版の名前。直すたびに変える
   // 通り道の候補の記録（つながらない時の手がかり）。住所は頭の部分だけ残して伏せる
   const NET = { mine: [], theirs: [], dropped: [], lna: '確認中' };
   // Chromeなどが持つ「このサイトが家の中の端末につないでよいか」の許可。状態だけ調べる
@@ -2739,9 +2740,16 @@ var qrcode = function() {
     $('confirmText').textContent = current
       ? 'この端末は登録済みです。新しい鍵に入れ替えますか？'
       : 'この端末を登録しますか？';
+    $('confirmCopy').textContent = 'ほかのブラウザで登録したい（リンクをコピー）';
     card('confirmCard');
   }
   $('confirmYes').onclick = () => { const k = pending; pending = null; if (k) useSecret(k); };
+  // AirDropなどで開いたブラウザが使いたいものと違う時に、リンクを持ち出せるようにする
+  $('confirmCopy').onclick = async () => {
+    if (!pending) return;
+    try { await navigator.clipboard.writeText(pairUrl(pending)); $('confirmCopy').textContent = 'コピーしました。使いたいブラウザのアドレス欄に貼り付けてください'; }
+    catch { $('confirmCopy').textContent = 'コピーできませんでした'; }
+  };
   $('confirmNo').onclick = () => { pending = null; card(camId ? 'roleCard' : 'pairCard'); };
   $('keyNew').onclick = () => {
     const bytes = crypto.getRandomValues(new Uint8Array(16));   // 128ビットの乱数
