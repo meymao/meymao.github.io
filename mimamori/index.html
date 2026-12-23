@@ -2644,9 +2644,18 @@ var qrcode = function() {
   })();
   window.mimamoriIsLan = isLan;
 
-  const VERSION = '12/23-4';   // 画面に出す版の名前。直すたびに変える
+  const VERSION = '12/23-5';   // 画面に出す版の名前。直すたびに変える
   // 通り道の候補の記録（つながらない時の手がかり）。住所は頭の部分だけ残して伏せる
-  const NET = { mine: [], theirs: [], dropped: [] };
+  const NET = { mine: [], theirs: [], dropped: [], lna: '確認中' };
+  // Chromeなどが持つ「このサイトが家の中の端末につないでよいか」の許可。状態だけ調べる
+  function checkLocalNetwork() {
+    try {
+      navigator.permissions.query({ name: 'local-network' })
+        .then(p => { NET.lna = p.state; p.onchange = () => { NET.lna = p.state; }; })
+        .catch(() => { NET.lna = '項目なし'; });
+    } catch { NET.lna = '項目なし'; }
+  }
+  checkLocalNetwork();
   function candLabel(cand) {
     const p = String(cand).trim().split(/\s+/);
     if (p.length < 8) return '?';
@@ -2657,7 +2666,7 @@ var qrcode = function() {
   function netReport(conn) {
     const pc = conn && conn.peerConnection;
     const list = a => a.length ? a.join('、') : 'なし';
-    return '版 ' + VERSION + '／状態 ' + (pc ? pc.iceConnectionState : '不明') +
+    return '版 ' + VERSION + '／状態 ' + (pc ? pc.iceConnectionState : '不明') + '／サイトの許可 ' + NET.lna +
       '／この端末［' + list(NET.mine) + '］／こども部屋［' + list(NET.theirs) + '］／使わない［' + list(NET.dropped) + '］';
   }
   let camId = null, key = null;   // 家の鍵から作る、カメラの呼び出し番号と確認用の値
@@ -2831,7 +2840,9 @@ var qrcode = function() {
       if (V.conn !== conn || conn.open) return;
       $('vDiag').textContent = netReport(conn);
       $('vDiag').style.display = 'block';
-      vStatus('つながりません。こども部屋の端末の画面がついているか、同じWi-Fiかを確かめてください', 'bad');
+      vStatus(NET.lna === 'denied'
+        ? 'このブラウザが、このサイトの「ローカルネットワーク」への接続をブロックしています。アドレスバー左のアイコンから「許可」に変えてください'
+        : 'つながりません。こども部屋の端末の画面がついているか、同じWi-Fiかを確かめてください', 'bad');
       if (giveUp) viewerRetry('つながりません。つなぎ直します…', 2000, true);
       else V.connTimer = stuck(28000, true);     // すぐには切らず、時間がかかっているだけの場合を待つ
     }, after);
