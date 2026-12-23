@@ -96,8 +96,9 @@
   .bar button b { display:block; font-size:20px; font-weight:400; margin-bottom:2px; }
   .bar button.on { background:var(--on); border-color:var(--on); color:#fff; }
   .bar button.listen.on { background:var(--accent); border-color:var(--accent); color:#06281c; }
-  .sub { display:flex; justify-content:space-between; align-items:center; padding:0 12px 8px; }
-  #btnVoice { font-size:13px; padding:8px 14px; border-radius:999px; }
+  .sub { display:flex; justify-content:space-between; align-items:center; padding:2px 10px 12px; }
+  #btnVoice { font-size:14px; padding:10px 16px; border-radius:999px; }
+  .closeBtn { font-size:14px; padding:10px 18px; border-radius:999px; }
   #btnVoice.on { background:var(--accent); border-color:var(--accent); color:#06281c; }
   #heard { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); max-width:90%; display:none;
     background:rgba(0,0,0,.7); padding:8px 14px; border-radius:12px; font-size:14px; text-align:center; }
@@ -116,8 +117,8 @@
   #cVer { font-size:11px; }
   #camPreview { position:absolute; right:10px; bottom:10px; width:30%; max-width:240px; border-radius:10px;
     border:1px solid var(--line); background:#000; }
-  #camera .tools { display:flex; gap:8px; padding:8px; justify-content:center; opacity:.55; }
-  #camera .tools button { font-size:12px; padding:8px 12px; }
+  #camera .tools { display:flex; gap:10px; padding:10px; justify-content:center; opacity:.7; }
+  #camera .tools button { font-size:14px; padding:10px 16px; border-radius:999px; }
   #voiceBadge { position:absolute; left:50%; top:16px; transform:translateX(-50%); display:none;
     background:var(--on); color:#fff; padding:8px 16px; border-radius:999px; font-size:15px; }
   #tapPlay { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:none; z-index:4; font-size:18px; padding:20px 26px; }
@@ -263,7 +264,7 @@
     <button id="btnShow"><b>🎥</b>こちらの映像を見せる</button>
     <button id="btnTalk"><b>🎙️</b>声を届ける</button>
   </div>
-  <div class="sub"><button class="link" data-back>← もどる</button><button id="btnVoice">🎤 声で操作：オフ</button></div>
+  <div class="sub"><button class="closeBtn" data-back>✕ 閉じる</button><button id="btnVoice">🎤 声で操作：オフ</button></div>
   <div class="help" id="voiceHelp">言える言葉：「映像つなげて」＝映像と声を届ける ／「音声のみ」「通話」＝声だけ届ける ／「通話終了」＝届けるのをやめる ／「ミュート」「音を出して」＝部屋の音を消す・出す</div>
 </div>
 
@@ -280,7 +281,7 @@
   <div class="tools">
     <button id="btnFlip">カメラ切替</button>
     <button id="btnPreview">プレビューを隠す</button>
-    <button data-back>終了</button>
+    <button class="closeBtn" data-back>✕ 閉じる</button>
   </div>
 </div>
 
@@ -2644,7 +2645,7 @@ var qrcode = function() {
   })();
   window.mimamoriIsLan = isLan;
 
-  const VERSION = '12/23-5';   // 画面に出す版の名前。直すたびに変える
+  const VERSION = '12/23-6';   // 画面に出す版の名前。直すたびに変える
   // 通り道の候補の記録（つながらない時の手がかり）。住所は頭の部分だけ残して伏せる
   const NET = { mine: [], theirs: [], dropped: [], lna: '確認中' };
   // Chromeなどが持つ「このサイトが家の中の端末につないでよいか」の許可。状態だけ調べる
